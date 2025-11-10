@@ -6,39 +6,39 @@ import com.example.lab7.repository.RecipeRepository;
 import com.example.lab7.service.RecipeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 public class RecipeServiceImpl implements RecipeService {
     private final RecipeRepository recipeRepository;
-
+    @Override
     public List<RecipeDTO> getRecipes() {
         List<Recipe> recipes = recipeRepository.findAll();
-        List<RecipeDTO> dtos = new ArrayList<>();
-        for (Recipe recipe : recipes) {
-            dtos.add(toDTO(recipe));
-        }
-        return dtos;
+        List<RecipeDTO> recipesDTO = new ArrayList<>();
+        recipes.forEach(recipe -> {
+            RecipeDTO recipeDTO = toDTO(recipe);
+            recipesDTO.add(recipeDTO);
+        });
+        return recipesDTO;
     }
+    @Override
     public RecipeDTO getRecipe(Long id) {
         Recipe recipe = recipeRepository.findById(id).orElse(null);
-
-        if (recipe == null) {
+        if (Objects.isNull(recipe)) {
             return null;
         }
-
         return toDTO(recipe);
     }
+    @Override
     public RecipeDTO addRecipe(RecipeDTO dto) {
         Recipe recipe = toEntity(dto);
         Recipe saved = recipeRepository.save(recipe);
         return toDTO(saved);
     }
+    @Override
     public RecipeDTO updateRecipe(Long id, RecipeDTO dto) {
         Recipe recipe = recipeRepository.findById(id).orElse(null);
         if (recipe == null) {
@@ -48,10 +48,10 @@ public class RecipeServiceImpl implements RecipeService {
         recipe.setIngredients(dto.getIngredients());
         recipe.setCookingTime(dto.getCookingTime());
         recipe.setInstructions(dto.getInstructions());
-
         Recipe updated = recipeRepository.save(recipe);
         return toDTO(updated);
     }
+    @Override
     public boolean deleteRecipe(Long id) {
         if (recipeRepository.existsById(id)) {
             recipeRepository.deleteById(id);

@@ -40,6 +40,7 @@ public class RecipeController {
         RecipeDTO savedRecipe = recipeService.addRecipe(recipeDTO);
         return new ResponseEntity<>(savedRecipe, HttpStatus.CREATED);
     }
+
     @PutMapping(value = "/{id}")
     public ResponseEntity<?> updateRecipe(@PathVariable Long id, @RequestBody RecipeDTO recipeDTO){
         RecipeDTO updatedRecipe = recipeService.updateRecipe(id, recipeDTO);
