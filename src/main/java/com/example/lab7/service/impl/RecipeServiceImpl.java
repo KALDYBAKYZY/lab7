@@ -7,6 +7,7 @@ import com.example.lab7.service.RecipeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -17,14 +18,21 @@ public class RecipeServiceImpl implements RecipeService {
     private final RecipeRepository recipeRepository;
 
     public List<RecipeDTO> getRecipes() {
-        return recipeRepository.findAll()
-                .stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+        List<Recipe> recipes = recipeRepository.findAll();
+        List<RecipeDTO> dtos = new ArrayList<>();
+        for (Recipe recipe : recipes) {
+            dtos.add(toDTO(recipe));
+        }
+        return dtos;
     }
     public RecipeDTO getRecipe(Long id) {
-        Optional<Recipe> recipe = recipeRepository.findById(id);
-        return recipe.map(this::toDTO).orElse(null);
+        Recipe recipe = recipeRepository.findById(id).orElse(null);
+
+        if (recipe == null) {
+            return null;
+        }
+
+        return toDTO(recipe);
     }
     public RecipeDTO addRecipe(RecipeDTO dto) {
         Recipe recipe = toEntity(dto);
@@ -32,15 +40,15 @@ public class RecipeServiceImpl implements RecipeService {
         return toDTO(saved);
     }
     public RecipeDTO updateRecipe(Long id, RecipeDTO dto) {
-        Optional<Recipe> existing = recipeRepository.findById(id);
-        if (existing.isEmpty()) {
+        Recipe recipe = recipeRepository.findById(id).orElse(null);
+        if (recipe == null) {
             return null;
         }
-        Recipe recipe = existing.get();
         recipe.setTitle(dto.getTitle());
         recipe.setIngredients(dto.getIngredients());
         recipe.setCookingTime(dto.getCookingTime());
         recipe.setInstructions(dto.getInstructions());
+
         Recipe updated = recipeRepository.save(recipe);
         return toDTO(updated);
     }
@@ -51,7 +59,6 @@ public class RecipeServiceImpl implements RecipeService {
         }
         return false;
     }
-
     private RecipeDTO toDTO(Recipe recipe){
         RecipeDTO recipeDTO = RecipeDTO
                 .builder()

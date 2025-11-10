@@ -54,7 +54,6 @@ public class RecipeController {
     @DeleteMapping(value = "/{id}")
     public ResponseEntity<?> deleteRecipe(@PathVariable Long id){
         boolean deleted = recipeService.deleteRecipe(id);
-
         if (deleted){
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         }
